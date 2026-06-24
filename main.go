@@ -4,10 +4,24 @@ import (
 	"fmt"
 )
 
+type TrickState struct {
+	LeadSuit    Suit
+	LeadPlayer  Player
+	CardsPlayed map[string]Card
+	Winner      string
+	Number      int
+}
+
+type PlayerViewGameState struct {
+	CurrentTrick TrickState
+	TrickHistory []TrickState
+	HeartsBroken bool
+	QSPlayed     bool
+}
+
 func main() {
-	// Figure out how to make a trick strategy function
-	// Make random player
-	//
+	// Make architecture to play a game with bots
+	// Make human player where stat funcs ask for input
 	cardQS := Card{Value{Name: "Q"}, Suit{Name: "S"}}
 	hand := Hand{
 		Card{Value{Name: "6"}, Suit{Name: "H"}},
@@ -25,7 +39,9 @@ func main() {
 		Card{Value{Name: "2"}, Suit{Name: "H"}},
 		cardQS,
 	}
-	playerRandom := Player{hand: hand, passStrat: passRandom}
-	playerRandom = playerRandom
-	fmt.Println(cardQS)
+	playerRandom := Player{Hand: hand, PassStrat: passRandom, TrickStrat: trickRandom, Name: "P1"}
+	fmt.Println(playerRandom.Hand)
+
+	a := getInput("Enter your name.")
+	fmt.Println(a)
 }

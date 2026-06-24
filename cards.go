@@ -5,6 +5,7 @@ import (
 	"maps"
 	"slices"
 	"strconv"
+	"strings"
 )
 
 type Card struct {
@@ -26,7 +27,6 @@ type Hand []Card
 func (card Card) String() string {
 	value := card.Value.ToName()
 	suit := card.Suit.ToName()
-	fmt.Println(value)
 	return fmt.Sprint(value, suit)
 }
 
@@ -126,6 +126,31 @@ func (value *Value) ToNum() int {
 	return num
 }
 
+func (card1 *Card) Equals(card2 Card) bool {
+	if card1.Value.ToNum() != card2.Value.ToNum() {
+		return false
+	}
+	if card1.Suit.ToNum() != card2.Suit.ToNum() {
+		return false
+	}
+	return true
+}
+
 func NewCard(name string) Card {
-	return Card{}
+	if len(name) != 2 {
+		return Card{}
+	}
+
+	valueName := string([]byte{name[0]})
+	suitName := string([]byte{name[1]})
+
+	return Card{Value: Value{Name: valueName}, Suit: Suit{Name: suitName}}
+}
+
+func (hand Hand) String() string {
+	cardStrings := []string{}
+	for _, card := range hand {
+		cardStrings = append(cardStrings, card.String())
+	}
+	return strings.Join(cardStrings, ", ")
 }
