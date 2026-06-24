@@ -15,6 +15,7 @@ type TrickState struct {
 type PlayerViewGameState struct {
 	CurrentTrick TrickState
 	TrickHistory []TrickState
+	Players      [4]Player
 	HeartsBroken bool
 	QSPlayed     bool
 }
@@ -42,6 +43,27 @@ func main() {
 	playerRandom := Player{Hand: hand, PassStrat: passRandom, TrickStrat: trickRandom, Name: "P1"}
 	fmt.Println(playerRandom.Hand)
 
-	a := getInput("Enter your name.")
-	fmt.Println(a)
+	// name := getInput("Enter your name.")
+
+	user := Player{Hand: hand, PassStrat: passUI, TrickStrat: trickUI, Name: "YOU"}
+	trick := TrickState{
+		Suit{Name: "S"},
+		user,
+		map[string]Card{
+			"P1":  NewCard("AS"),
+			"YOU": NewCard("10S"),
+		},
+		"",
+		0,
+	}
+	game := PlayerViewGameState{
+		trick,
+		[]TrickState{},
+		[4]Player{playerRandom, playerRandom, user, playerRandom},
+		false,
+		false,
+	}
+	user.PassStrat(user.Hand)
+	fmt.Println(user.Hand)
+	user.TrickStrat(user, trick, game)
 }

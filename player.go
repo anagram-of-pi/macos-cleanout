@@ -3,9 +3,12 @@ package main
 import (
 	"bufio"
 	"fmt"
+	"math"
 	"math/rand/v2"
 	"os"
 	"slices"
+	"strconv"
+	"strings"
 )
 
 type Player struct {
@@ -93,7 +96,7 @@ func (player *Player) GetValidMoves(currentTrick TrickState, gameState PlayerVie
 
 	if heartsCannotLead {
 		validCards = slices.DeleteFunc(validCards, func(card Card) bool {
-			return card.Suit.ToNum() == 2 // Hearts
+			return card.Suit.ToNum() <= 2 // Hearts
 		})
 	}
 
@@ -147,12 +150,24 @@ func getInput(text string) string {
 }
 
 func passUI(hand Hand) [3]Card {
-	order := rand.Perm(len(hand))
+	hand = slices.Clone(hand)
+	passedCards := [3]Card{}
 
-	passedCards := [3]Card{
-		hand[order[0]],
-		hand[order[1]],
-		hand[order[2]],
+	for passIdx := 0; passIdx <= 2; passIdx++ {
+		fmt.Printf("\nPASSING CARD #%v\nHAND:\n", passIdx+1)
+
+		printCards(hand, hand)
+
+		cardIndex := -1
+		for cardIndex == -1 {
+			var err error
+			cardIndex, err = strconv.Atoi(getInput(fmt.Sprintf("Choose a card (01-%02d)", len(hand))))
+			if err != nil || cardIndex < 1 || cardIndex > len(hand) {
+				cardIndex = -1
+			}
+		}
+		passedCards[passIdx] = hand[cardIndex-1]
+		hand = slices.Delete(hand, cardIndex-1, cardIndex)
 	}
 
 	return passedCards
@@ -160,14 +175,76 @@ func passUI(hand Hand) [3]Card {
 
 func trickUI(player Player, currentTrick TrickState, gameState PlayerViewGameState) Card {
 	validCards := player.GetValidMoves(currentTrick, gameState)
-	return validCards[rand.IntN(len(validCards))]
+
+	fmt.Printf("\nTRICK #%02d\n", currentTrick.Number+1)
+	lineLengths := make([]int, 0, len(gameState.Players))
+	for _, player := range gameState.Players {
+		// PlayerName: 10S
+		len := len(player.Name)
+		lineLengths = append(lineLengths, len)
+	}
+	maxLength := slices.Max(lineLengths)
+	for _, player := range gameState.Players {
+		name := player.Name
+		card, ok := currentTrick.CardsPlayed[name]
+		cardString := "  -"
+		spacer := strings.Repeat(" ", maxLength-len(name))
+		if ok {
+			cardString = card.String()
+			if len(cardString) == 2 {
+				cardString = " " + cardString
+			}
+		}
+		text := fmt.Sprint(name, ": ", spacer, cardString)
+		fmt.Println(text)
+	}
+
+	fmt.Println("\nHAND:")
+	printCards(player.Hand, validCards)
+	cardIndex := -1
+	for cardIndex == -1 {
+		var err error
+		cardIndex, err = strconv.Atoi(getInput(fmt.Sprintf("Play a card (01-%02d)", len(validCards))))
+		if err != nil || cardIndex < 1 || cardIndex > len(validCards) {
+			cardIndex = -1
+		}
+	}
+
+	return validCards[cardIndex-1]
+}
+
+func printCards(cards []Card, validCards []Card) {
+	values := make([]string, 0, 13)
+	i := 0
+	for _, card := range cards {
+		cardString := card.String()
+		if len(cardString) == 2 {
+			cardString = " " + cardString
+		}
+		if card.IsIn(validCards) {
+			i++
+			values = append(values, fmt.Sprintf("[%02d] %v", i, cardString))
+		} else {
+			values = append(values, fmt.Sprintf("[  ] %v", cardString))
+		}
+	}
+
+	for i, v := range values {
+		fmt.Print(v)
+		if math.Mod(float64(i), 4) == 3 {
+			fmt.Println()
+		} else {
+			fmt.Print("  |  ")
+		}
+	}
+	println()
 }
 
 /*
- * Trick #1:
+ * Trick #01:
  * P1:2C | P2:AC | P3:10C | YOU:JC
  * --------
- * Trick #2:
+ * Trick #02:
  * P1:     -
  * P2:   10S
  * P3:    6S

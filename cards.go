@@ -136,8 +136,24 @@ func (card1 *Card) Equals(card2 Card) bool {
 	return true
 }
 
+func (card *Card) IsIn(list []Card) bool {
+	for _, c := range list {
+		if card.Equals(c) {
+			return true
+		}
+	}
+	return false
+}
+
 func NewCard(name string) Card {
 	if len(name) != 2 {
+		if len(name) == 3 && name[:2] == "10" {
+			// Quick fix for 10 being longer (e.g. 8S, 9S, 10S, JS)
+			valueName := "10"
+			suitName := string([]byte{name[2]})
+
+			return Card{Value: Value{Name: valueName}, Suit: Suit{Name: suitName}}
+		}
 		return Card{}
 	}
 
