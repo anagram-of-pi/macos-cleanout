@@ -1,9 +1,5 @@
 package main
 
-import (
-	"fmt"
-)
-
 type TrickState struct {
 	LeadSuit    Suit
 	LeadPlayer  Player
@@ -40,30 +36,33 @@ func main() {
 		Card{Value{Name: "2"}, Suit{Name: "H"}},
 		cardQS,
 	}
-	playerRandom := Player{Hand: hand, PassStrat: passRandom, TrickStrat: trickRandom, Name: "P1"}
-	fmt.Println(playerRandom.Hand)
+	p1 := Player{Hand: hand, PassStrat: passRandom, TrickStrat: trickRandom, Name: "P1"}
+	p2 := Player{Hand: hand, PassStrat: passRandom, TrickStrat: trickRandom, Name: "P1"}
+	p3 := Player{Hand: hand, PassStrat: passRandom, TrickStrat: trickRandom, Name: "P1"}
 
 	// name := getInput("Enter your name.")
 
 	user := Player{Hand: hand, PassStrat: passUI, TrickStrat: trickUI, Name: "YOU"}
-	trick := TrickState{
-		Suit{Name: "S"},
-		user,
-		map[string]Card{
-			"P1":  NewCard("AS"),
-			"YOU": NewCard("10S"),
-		},
-		"",
-		0,
-	}
-	game := PlayerViewGameState{
-		trick,
-		[]TrickState{},
-		[4]Player{playerRandom, playerRandom, user, playerRandom},
-		false,
-		false,
-	}
-	user.PassStrat(user.Hand)
-	fmt.Println(user.Hand)
-	user.TrickStrat(user, trick, game)
+	// trick := TrickState{
+	// 	Suit{Name: "S"},
+	// 	user,
+	// 	map[string]Card{
+	// 		"P1":  NewCard("AS"),
+	// 		"YOU": NewCard("10S"),
+	// 	},
+	// 	"",
+	// 	0,
+	// }
+	// game := PlayerViewGameState{
+	// 	trick,
+	// 	[]TrickState{},
+	// 	[4]Player{p1, p2, p3, user},
+	// 	false,
+	// 	false,
+	// }
+	// user.PassStrat(user.Hand)
+	// fmt.Println(user.Hand)
+	// user.TrickStrat(user, trick, game)
+	players := [4]*Player{&p1, &p2, &p3, &user}
+	DealPlayers(players)
 }

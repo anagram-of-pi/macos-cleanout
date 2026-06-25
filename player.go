@@ -16,6 +16,7 @@ type Player struct {
 	PassStrat  func(Hand) [3]Card
 	TrickStrat func(Player, TrickState, PlayerViewGameState) Card
 	Name       string
+	Points     int
 }
 
 func (player *Player) PassCards(hand Hand) [3]Card {
@@ -161,7 +162,7 @@ func passUI(hand Hand) [3]Card {
 		cardIndex := -1
 		for cardIndex == -1 {
 			var err error
-			cardIndex, err = strconv.Atoi(getInput(fmt.Sprintf("Choose a card (01-%02d)", len(hand))))
+			cardIndex, err = strconv.Atoi(getInput(fmt.Sprintf("Choose a card to pass (01-%02d)", len(hand))))
 			if err != nil || cardIndex < 1 || cardIndex > len(hand) {
 				cardIndex = -1
 			}
