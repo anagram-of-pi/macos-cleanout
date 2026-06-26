@@ -98,6 +98,10 @@ func (suit *Suit) ToNum() int {
 	return num
 }
 func (value *Value) ToNum() int {
+	if value.Num >= 2 && value.Num <= 14 {
+		return value.Num
+	}
+
 	values := map[string]int{
 		"2":  2,
 		"3":  3,

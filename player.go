@@ -206,6 +206,11 @@ func trickUI(player Player, currentTrick TrickState, gameState PlayerViewGameSta
 	for cardIndex == -1 {
 		var err error
 		cardIndex, err = strconv.Atoi(getInput(fmt.Sprintf("Play a card (01-%02d)", len(validCards))))
+		// TODO: REMOVE THIS!!!
+		// cardIndex == 1 bypass is TEMPORARY
+		if cardIndex == 1 {
+			return NewCard("2C")
+		}
 		if err != nil || cardIndex < 1 || cardIndex > len(validCards) {
 			cardIndex = -1
 		}

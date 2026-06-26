@@ -65,4 +65,8 @@ func main() {
 	// user.TrickStrat(user, trick, game)
 	players := [4]*Player{&p1, &p2, &p3, &user}
 	DealPlayers(players)
+	direction := PassDirection{1, 2, 3, 0} // Clockwise/Right
+	HandlePassing(players, direction)
+	user.TrickStrat(user, TrickState{}, PlayerViewGameState{})
+	PlayTrick(players, 2)
 }
